@@ -1,0 +1,39 @@
+Quill — install guide for Apple Silicon Macs
+
+PREREQUISITES
+- Apple Silicon (M1 or later), macOS 14 Sonoma or later and Accessibility permission.
+- Spell check works without Ollama. For grammar, rewrites, voice commands
+  or AI dictation cleanup, install and start Ollama from https://ollama.com.
+  Download a local model in Terminal with this command.
+    ollama pull qwen3.5:9b
+- Dictation needs Microphone access and a speech engine.
+  On macOS versions before 26, use Whisper. On macOS 26 or later,
+  you can also use Apple's on-device speech recognition.
+  For Whisper, install Homebrew from https://brew.sh and run
+    brew install whisper-cpp
+  Then download a speech model as described below.
+
+INSTALL
+1. Open the Quill arm64 DMG and drag Quill into Applications.
+2. Open Quill from Applications. If macOS blocks this unnotarized build,
+   verify that you trust its source before choosing Open Anyway in
+   System Settings → Privacy & Security.
+3. When asked, grant Accessibility: System Settings → Privacy & Security → Accessibility → turn on Quill.
+4. Quill appears as an icon in the menu bar (top right). There is no Dock icon.
+
+SET UP
+1. For spell check alone, set both model menus to "None" and skip step 2.
+2. Click the Quill menu-bar icon → Writing Model and pick the model you pulled. Do the same for Dictation Cleanup Model, or leave it on "Same as Writing Model".
+3. For dictation, choose your engine in Quill menu-bar icon → Open Quill Hub… → Settings → Speech recognition. For Whisper, download and select "Large v3 Turbo".
+4. For the dictation key: System Settings → Keyboard → "Press 🌐 key to" → "Do Nothing".
+
+USING IT
+- Type in Mail, Outlook, Teams, Slack, Notes, browsers and so on: red underlines are errors, blue ones are suggestions. Hover over one to accept the fix.
+- Hold fn, speak, then release: your speech is cleaned up and pasted where your cursor is. The first dictation asks for Microphone access.
+- Hold fn + Control and speak an instruction (e.g. "make this more concise") to edit the selected text.
+- Control + Option + Command + P pauses or resumes everything.
+
+NOTES
+- Quit Grammarly Desktop and Wispr Flow while using Quill. They read the same text fields and use the same keys.
+- Inline checks skip terminals and code editors. You can still dictate into them.
+- Choosing "None" as the Writing Model leaves spell check only. Choosing "None" as the Cleanup Model pastes dictation as transcribed.
