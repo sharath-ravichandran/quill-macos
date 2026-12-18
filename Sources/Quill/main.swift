@@ -82,7 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// chose "None" keeps it.
     private func prepareModel() async {
         await ModelCatalog.shared.refresh()
-        let models = ModelCatalog.shared.installed
+        let models = ModelCatalog.shared.writingModels
         let preferred = ["qwen3.5:9b", "qwen3:8b", "gemma3:12b", "llama3.1:8b", "qwen3.5:4b", "gemma3:4b"]
         if !models.isEmpty, !Settings.shared.model.isEmpty, !models.contains(Settings.shared.model) {
             Settings.shared.model = preferred.first(where: models.contains)
@@ -175,11 +175,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             add("None (no AI cleanup)", DictationData.noModel)
         }
         menu.addItem(.separator())
-        for m in catalog.installed { add(m, m) }
-        if !current.isEmpty, current != DictationData.noModel, !catalog.installed.contains(current) {
+        let available = writing ? catalog.writingModels : catalog.installed
+        for m in available { add(m, m) }
+        if !current.isEmpty, current != DictationData.noModel, !available.contains(current) {
             add("\(current) (not installed)", current)
         }
-        if catalog.installed.isEmpty {
+        if available.isEmpty {
             let none = NSMenuItem(title: "No models found — is Ollama running?", action: nil, keyEquivalent: "")
             none.isEnabled = false
             menu.addItem(none)

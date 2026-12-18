@@ -4,6 +4,12 @@ import Testing
 @testable import Quill
 
 @Suite struct DictationTests {
+    @Test func rejectsLostAmountNegation() {
+        let spoken = "The total is four hundred and twenty five dollars not five hundred."
+        #expect(!Refiner.isPlausible("The total is $500.", for: spoken))
+        #expect(Refiner.isPlausible("The total is $425, not $500.", for: spoken))
+    }
+
     @Test func snippetsAreProtectedAndRestored() {
         let snippets = [Snippet(trigger: "my calendar link", expansion: "https://cal.com/me"),
                         Snippet(trigger: "my calendar", expansion: "WRONG")]

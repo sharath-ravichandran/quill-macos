@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:quill-macos}",
+            "name": "Debug Quill",
+            "target": "Quill",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug Quill"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:quill-macos}",
+            "name": "Release Quill",
+            "target": "Quill",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release Quill"
+        }
+    ]
+}

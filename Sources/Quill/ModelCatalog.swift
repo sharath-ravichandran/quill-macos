@@ -7,6 +7,8 @@ final class ModelCatalog: ObservableObject {
     static let shared = ModelCatalog()
 
     @Published private(set) var installed: [String] = []
+    var writingModels: [String] { installed.filter { $0 != Refiner.spokenlyModel } }
+
     /// Called after the writing model changes: cached checks came from the old model.
     var onWritingModelChange: (() -> Void)?
 

@@ -717,11 +717,11 @@ private struct SettingsTab: View {
                     .onChange(of: suggestionsOn.v) { Settings.shared.showSuggestions = suggestionsOn.v }
                 Picker("Model (also used for Command Mode & Transforms)", selection: $grammarModel.v) {
                     Text("None (spell check only)").tag("")
-                    modelOptions(selected: grammarModel.v)
+                    modelOptions(selected: grammarModel.v, writing: true)
                 }
                 .onChange(of: grammarModel.v) { catalog.setWritingModel(grammarModel.v) }
                 HStack {
-                    Text(catalog.installed.isEmpty
+                    Text(catalog.writingModels.isEmpty
                          ? "No Ollama models found. Start Ollama, or install one with `ollama pull qwen3.5:9b`."
                          : "Lists the models installed in Ollama. Switching unloads the previous model.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -746,9 +746,10 @@ private struct SettingsTab: View {
     }
 
     /// Installed models, plus the selected one if it has since been removed from Ollama.
-    @ViewBuilder private func modelOptions(selected: String) -> some View {
-        ForEach(catalog.installed, id: \.self) { Text($0).tag($0) }
-        if !selected.isEmpty, selected != DictationData.noModel, !catalog.installed.contains(selected) {
+    @ViewBuilder private func modelOptions(selected: String, writing: Bool = false) -> some View {
+        let available = writing ? catalog.writingModels : catalog.installed
+        ForEach(available, id: \.self) { Text($0).tag($0) }
+        if !selected.isEmpty, selected != DictationData.noModel, !available.contains(selected) {
             Text("\(selected) (not installed)").tag(selected)
         }
     }

@@ -11,6 +11,9 @@ struct DictationContext {
 /// Turns a raw transcript into the text the speaker meant (Auto Cleanup, Backtrack, Smart
 /// Formatting, Styles, Dictionary, Snippets), and runs Command Mode / Transforms.
 enum Refiner {
+    // Dedicated transcript formatter. Its Ollama template passes the user prompt through verbatim.
+    static let spokenlyModel = "quill-spokenly:1-q8"
+
     // MARK: Dictation cleanup
 
     /// `fallbackModel` re-does the cleanup when the fast model's output fails a safety check
@@ -42,7 +45,9 @@ enum Refiner {
             for m in models {
                 let remaining = deadline - ProcessInfo.processInfo.systemUptime
                 guard remaining > 0.1, !Task.isCancelled else { break }
-                if let response = try? await OllamaClient.shared.complete(model: m, system: system, user: user,
+                let spokenly = m == spokenlyModel
+                let prompt = spokenly ? "tone: formal\ntext: " + protected + "\nout:" : user
+                if let response = try? await OllamaClient.shared.complete(model: m, system: spokenly ? "" : system, user: prompt,
                                                                      maxTokens: max(200, words * 4), timeout: remaining) {
                     let out = data.cleanup == .light ? unwrapCleanup(response, spoken: protected) : response
                     guard isPlausible(out, for: protected, rawTranscript: raw), numbersPreserved(out, spoken: raw),

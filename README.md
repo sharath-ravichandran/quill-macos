@@ -150,5 +150,28 @@ local LLM, and pastes it into whatever app has focus, including terminals and ID
 
 Quill restores the clipboard after pasting. Press ⌘Z in the target app to undo.
 
+### Optional English cleanup with Spokenly
+
+[Spokenly Cleanup 1](https://huggingface.co/spokenly/cleanup-1-gguf) is a dedicated
+dictation formatter. Quill uses the exact Ollama tag below to select its prompt format.
+These commands install the tested 639 MB Q8 model in Ollama.
+
+```bash
+(
+  set -e
+  cd "$(mktemp -d)"
+  curl -fL https://huggingface.co/spokenly/cleanup-1-gguf/resolve/main/cleanup-1-q8_0.gguf -o cleanup.gguf
+  echo '66509e0fe1578d2ac4b0773c79a6c83e8d6f218618dfe11e4532beacd999b6e8  cleanup.gguf' | shasum -a 256 -c -
+  printf '%s\n' 'FROM ./cleanup.gguf' 'TEMPLATE """{{ .Prompt }}"""' 'PARAMETER temperature 0' > Modelfile
+  ollama create quill-spokenly:1-q8 -f Modelfile
+  rm cleanup.gguf Modelfile
+)
+```
+
+Select **Dictation Cleanup Model → quill-spokenly:1-q8** and use **Light** cleanup.
+Spokenly uses a fixed formal punctuation style. Per-app styles and custom instructions
+do not apply to this model. Check names, amounts and negations before sending.
+Choose **Same as Writing Model** to switch back.
+
 Debug the pipeline without a microphone: `.build/debug/Quill --dictate-file speech.wav Slack Work`
 (16 kHz mono 16-bit WAV).
